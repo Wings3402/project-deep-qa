@@ -1,0 +1,25 @@
+{
+  "name": "Project D.E.E.P. Q&A Roulette",
+  "short_name": "D.E.E.P. Q&A",
+  "description": "Offline pageant Q&A roulette practice with 15 SDG-based questions and timers.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111318",
+  "theme_color": "#111318",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

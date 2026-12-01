@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111318">
+<meta name="description" content="Offline pageant Q&A practice roulette for Project D.E.E.P.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Project D.E.E.P. | Q&A Practice</title>
+<style>
+:root{color-scheme:dark;--bg:#111318;--panel:#1a1d24;--panel2:#222630;--line:#343a46;--text:#f4f5f7;--muted:#a3a9b5;--accent:#e7e9ed;--good:#a8d5b2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+main{width:min(900px,100%);margin:auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(30px + env(safe-area-inset-bottom))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.brand{font-weight:850;letter-spacing:.11em;font-size:.82rem}.brand span{display:block;color:var(--muted);font-size:.68rem;font-weight:600;letter-spacing:.18em;margin-top:2px}
+.pill{font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+h1{font-size:clamp(1.7rem,5vw,2.4rem);letter-spacing:-.04em;line-height:1.12;margin:8px 0}
+.intro{color:var(--muted);margin:0 0 20px}
+.grid{display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:18px}
+.wheel-area{display:grid;place-items:center;padding:6px 0 0}
+.wheel-wrap{width:min(330px,82vw);aspect-ratio:1;position:relative}
+canvas{width:100%;height:100%;display:block}
+.pointer{position:absolute;top:-5px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:27px solid #f4f5f7}
+.center{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+.center span{display:grid;place-items:center;text-align:center;width:70px;height:70px;border-radius:50%;background:#111318;border:2px solid #e5e7eb;font-size:.66rem;line-height:1.1;font-weight:900;letter-spacing:.08em}
+.actions{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin-top:16px}
+button{font:inherit;font-weight:750;border:1px solid var(--line);border-radius:13px;padding:12px 17px;background:var(--panel2);color:var(--text);cursor:pointer}
+button.primary{background:#f1f2f4;color:#111318;border-color:#f1f2f4;min-width:150px}
+button:disabled{opacity:.38;cursor:not-allowed}
+.status{font-size:.84rem;text-align:center;color:var(--muted);min-height:24px;margin:12px 0 0}
+.section-label{font-size:.72rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);font-weight:800}
+.question{background:#111318;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:10px}
+.question h2{font-size:1.12rem;line-height:1.55;margin:8px 0 0}
+.qnum{font-size:.75rem;color:var(--muted);font-weight:800;letter-spacing:.1em}
+.placeholder{color:var(--muted);font-weight:500}
+.timer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.timer{background:#111318;border:1px solid var(--line);border-radius:16px;padding:14px}
+.timer-top{display:flex;justify-content:space-between;align-items:center;gap:5px;color:var(--muted);font-size:.78rem}
+.time{font-size:2rem;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:5px 0}
+.timer button{padding:8px 10px;font-size:.78rem;width:100%}
+.progress-head{display:flex;justify-content:space-between;gap:8px;margin-top:20px;font-size:.85rem}
+.track{height:7px;background:#303540;border-radius:99px;overflow:hidden;margin-top:9px}
+.track div{height:100%;width:0;background:#e8eaed;transition:width .2s}
+.tracker{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.item{font-size:.76rem;color:#c5cad2;background:#111318;border:1px solid var(--line);border-radius:10px;padding:8px}
+.item.done{opacity:.45;text-decoration:line-through}.item.current{border-color:#f1f2f4;color:#fff}
+footer{text-align:center;color:#737b89;font-size:.74rem;margin-top:20px}
+@media(min-width:760px){.grid{grid-template-columns:1.05fr .95fr;align-items:start}.tracker{grid-template-columns:1fr}}
+@media(max-width:380px){main{padding-left:12px;padding-right:12px}.card{padding:14px}.time{font-size:1.7rem}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">PROJECT D.E.E.P.<span>PAGEANT Q&amp;A TRAINING</span></div><div class="pill" id="offlineState">OFFLINE-READY</div></header>
+<h1>Q&amp;A Roulette</h1>
+<p class="intro">15 Sustainable Development Goals–inspired questions. Think clearly, speak confidently, and make every answer count.</p>
+<div class="grid">
+<section class="card">
+ <div class="wheel-area"><div class="wheel-wrap"><div class="pointer"></div><canvas id="wheel" width="700" height="700"></canvas><div class="center"><span>SPIN<br>TO<br>ANSWER</span></div></div></div>
+ <div class="actions"><button class="primary" id="spin">Spin the wheel</button><button id="next" disabled>Next question</button><button id="reset">Reset round</button></div>
+ <p class="status" id="status" aria-live="polite">Ready when you are. Questions won't repeat within a round.</p>
+ <div class="progress-head"><strong>Round progress</strong><span id="count">0 / 15 completed</span></div><div class="track"><div id="bar"></div></div>
+</section>
+<section class="card">
+ <div class="section-label">Your selected question</div>
+ <div class="question" aria-live="polite"><div class="qnum" id="number">QUESTION — / 15</div><h2 class="placeholder" id="question">Spin the wheel to receive your first question.</h2></div>
+ <div class="timer-grid">
+  <div class="timer"><div class="timer-top"><strong>THINKING TIME</strong><span>30 SEC</span></div><div class="time" id="thinkDisplay">00:30</div><button id="thinkBtn">Start thinking</button></div>
+  <div class="timer"><div class="timer-top"><strong>ANSWER TIME</strong><span>60 SEC</span></div><div class="time" id="answerDisplay">01:00</div><button id="answerBtn">Start answering</button></div>
+ </div>
+ <p class="status" id="timerStatus">Use the timers to simulate the pressure of the competition.</p>
+ <div class="section-label" style="margin-top:18px">Question tracker</div><div class="tracker" id="tracker"></div>
+</section>
+</div>
+<footer>Designed for offline practice • Your progress stays on this device while the app remains installed</footer>
+</main>
+<script>
+const Q=[
+["No Poverty (SDG 1)","Pasuquin has families who still struggle to make ends meet. If you were given the opportunity to implement one livelihood program for the municipality, what would it be, and how would you ensure that it creates long-term benefits rather than temporary assistance?"],
+["Zero Hunger (SDG 2)","Agriculture and fishing are among the sources of livelihood in Pasuquin. How can we encourage the younger generation to appreciate and participate in these industries while making them more sustainable and profitable?"],
+["Good Health and Well-being (SDG 3)","Mental health is often overlooked, especially among young men. How would you encourage men in Pasuquin to become more open about their mental health and seek help when necessary?"],
+["Quality Education (SDG 4)","Not all young people have equal access to educational opportunities. What concrete initiative would you propose to help out-of-school youth and financially disadvantaged students in Pasuquin?"],
+["Decent Work and Economic Growth (SDG 8)","Many young people leave their hometowns in search of better opportunities. What can Pasuquin do to create an environment where its young people can build successful careers without having to leave their municipality?"],
+["Industry, Innovation and Infrastructure (SDG 9)","How can technology and innovation help improve the livelihood of local farmers, fisherfolk, and small business owners in Pasuquin?"],
+["Reduced Inequalities (SDG 10)","How can we make sure that persons with disabilities, senior citizens, and marginalized members of our community are not merely recipients of assistance but active contributors to municipal development?"],
+["Sustainable Cities and Communities (SDG 11)","As Pasuquin continues to develop its infrastructure and tourism destinations, how can we ensure that progress does not come at the expense of our culture, heritage, and environment?"],
+["Responsible Consumption and Production (SDG 12)","Plastic pollution remains a challenge in many coastal communities. What practical actions can you promote among Pasuqueños to reduce plastic waste and encourage responsible consumption?"],
+["Climate Action (SDG 13)","Pasuquin is a coastal municipality that may be affected by typhoons, flooding, and climate change. What role should young men play in strengthening disaster preparedness and climate resilience in their communities?"],
+["Life Below Water (SDG 14)","Our coastal resources are important to the livelihood of many Pasuqueños. How would you encourage sustainable fishing practices and protect our marine resources for the next generation?"],
+["Life on Land (SDG 15)","Pasuquin is blessed with mountains, natural landscapes, and agricultural resources. What can you do to encourage environmental protection while promoting responsible use of these natural resources?"],
+["Peace, Justice and Strong Institutions (SDG 16)","How can the youth help build a community where honesty, accountability, discipline, and respect for the law are practiced not only by public officials but by every citizen?"],
+["Partnerships for the Goals (SDG 17)","Development cannot be achieved by the government alone. How would you encourage cooperation among the LGU, private sector, schools, youth organizations, and ordinary citizens to achieve a more progressive Pasuquin?"],
+["Leadership and Personal Responsibility (SDG Integration)","If you were given the opportunity to become a voice of the youth of Pasuquin, what is the one pressing issue you would advocate for, and what would you personally do to turn your advocacy into action?"]
+];
+const $=id=>document.getElementById(id),cv=$('wheel'),ctx=cv.getContext('2d'),step=Math.PI*2/Q.length;
+const palette=['#39424f','#515b68','#68717d','#414b58','#747d88','#4b5562','#626b77','#38424f','#7a838d','#535d69','#68717d','#414b58','#747d88','#4b5562','#626b77'];
+let angle=0,spinning=false,current=null,used=[],done=[],timerIntervals={think:null,answer:null},remaining={think:30,answer:60};
+function draw(){let c=350,r=330;ctx.clearRect(0,0,700,700);Q.forEach((q,i)=>{let a=angle+i*step-Math.PI/2,b=a+step;ctx.beginPath();ctx.moveTo(c,c);ctx.arc(c,c,r,a,b);ctx.closePath();ctx.fillStyle=palette[i];ctx.fill();ctx.strokeStyle='#aeb4bd';ctx.lineWidth=2;ctx.stroke();ctx.save();ctx.translate(c,c);ctx.rotate(a+step/2);ctx.textAlign='right';ctx.fillStyle='#fff';ctx.font='bold 25px system-ui';ctx.fillText(String(i+1).padStart(2,'0'),r-22,9);ctx.restore()});ctx.beginPath();ctx.arc(c,c,35,0,Math.PI*2);ctx.fillStyle='#111318';ctx.fill();ctx.strokeStyle='#f1f2f4';ctx.lineWidth=4;ctx.stroke()}
+function tracker(){ $('tracker').innerHTML=Q.map((q,i)=>`<div class="item ${done.includes(i)?'done':''} ${current===i?'current':''}">${String(i+1).padStart(2,'0')} · ${q[0]}</div>`).join('');$('count').textContent=`${done.length} / 15 completed`;$('bar').style.width=(done.length/15*100)+'%'}
+function select(i){current=i;$('number').textContent=`QUESTION ${i+1} / 15`;$('question').className='';$('question').textContent=Q[i][1];$('next').disabled=false;resetTimers();tracker()}
+function spin(){if(spinning||used.length===15)return;let pool=Q.map((_,i)=>i).filter(i=>!used.includes(i)),pick=pool[Math.floor(Math.random()*pool.length)];let target=(Math.PI*2-(pick+.5)*step)%(Math.PI*2),now=((angle%(Math.PI*2))+(Math.PI*2))%(Math.PI*2),delta=(target-now+Math.PI*2)%(Math.PI*2),end=angle+Math.PI*2*(5+Math.floor(Math.random()*3))+delta;let from=angle,start=performance.now(),dur=3800;spinning=true;$('spin').disabled=true;$('next').disabled=true;$('status').textContent='Spinning…';function frame(t){let p=Math.min(1,(t-start)/dur),e=1-Math.pow(1-p,5);angle=from+(end-from)*e;draw();if(p<1)requestAnimationFrame(frame);else{angle=end%(Math.PI*2);draw();spinning=false;used.push(pick);select(pick);$('spin').disabled=false;$('status').textContent=`Question ${pick+1} selected. Take a breath, then give your answer.`;if(used.length===15)$('status').textContent='Final question selected! Complete it, then reset for another round.'}}requestAnimationFrame(frame)}
+function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function stopTimer(which){if(timerIntervals[which])clearInterval(timerIntervals[which]);timerIntervals[which]=null;$(which+'Btn').textContent=which==='think'?'Start thinking':'Start answering'}
+function resetTimers(){['think','answer'].forEach(k=>{stopTimer(k);remaining[k]=k==='think'?30:60;$(k+'Display').textContent=fmt(remaining[k])});$('timerStatus').textContent='Use the timers to simulate the pressure of the competition.'}
+function runTimer(which){if(current===null){$('timerStatus').textContent='Spin first to select a question.';return}if(timerIntervals[which]){stopTimer(which);return}if(remaining[which]===0)remaining[which]=which==='think'?30:60;$(which+'Btn').textContent='Pause';$('timerStatus').textContent=which==='think'?'Think time is running. Structure your key points.':'Answer time is running. Speak clearly and confidently.';timerIntervals[which]=setInterval(()=>{remaining[which]--;$(which+'Display').textContent=fmt(remaining[which]);if(remaining[which]<=0){stopTimer(which);$('timerStatus').textContent=which==='think'?'Time to answer!':'Time is up. Reflect on your delivery.'}},1000)}
+$('spin').onclick=spin;
+$('next').onclick=()=>{if(current===null)return;if(!done.includes(current))done.push(current);['think','answer'].forEach(stopTimer);tracker();if(used.length===15){$('next').disabled=true;$('status').textContent='Round complete. You have gone through all 15 questions!';return}current=null;$('number').textContent='QUESTION — / 15';$('question').className='placeholder';$('question').textContent='Ready for your next challenge? Spin again.';$('next').disabled=true;$('status').textContent='Question marked complete. Spin for another.';resetTimers()};
+$('reset').onclick=()=>{['think','answer'].forEach(stopTimer);angle=0;spinning=false;current=null;used=[];done=[];remaining={think:30,answer:60};draw();tracker();$('number').textContent='QUESTION — / 15';$('question').className='placeholder';$('question').textContent='Spin the wheel to receive your first question.';$('spin').disabled=false;$('next').disabled=true;$('status').textContent='New round ready. All 15 questions are available.';resetTimers()};
+$('thinkBtn').onclick=()=>runTimer('think');$('answerBtn').onclick=()=>runTimer('answer');
+draw();tracker();
+if('serviceWorker'in navigator && location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+if(!navigator.onLine)$('offlineState').textContent='OFFLINE';
+window.addEventListener('offline',()=>$('offlineState').textContent='OFFLINE');window.addEventListener('online',()=>$('offlineState').textContent='ONLINE');
+</script>
+</body></html>
